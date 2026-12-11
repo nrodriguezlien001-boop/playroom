@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <link rel="icon" href="data:,">
+  <title>Playroom — Games & more</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11131b;
+      --panel: #1a1d28;
+      --panel-light: #222634;
+      --text: #f5f5f7;
+      --muted: #9da3b4;
+      --accent: #b6f36b;
+      --purple: #b8a1ff;
+      --border: rgba(255,255,255,.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 75% -15%, #292346 0, transparent 38%), var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1180px; margin: auto; padding: 28px 30px 60px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--accent); color: #172010; font-size: 21px; }
+    .header-note { color: var(--muted); font-size: 13px; }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 60px 0 34px; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 8px 0 7px; font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.065em; }
+    .hero p { margin: 0; color: var(--muted); }
+    .clock { color: var(--purple); font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
+    .tabs { display: flex; gap: 8px; padding: 5px; width: fit-content; border: 1px solid var(--border); border-radius: 14px; background: rgba(255,255,255,.025); }
+    .tab { border: 0; border-radius: 10px; padding: 9px 16px; background: transparent; color: var(--muted); cursor: pointer; }
+    .tab[aria-selected="true"] { background: var(--panel-light); color: var(--text); }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 31px 0 15px; }
+    h2 { margin: 0; font-size: 19px; letter-spacing: -.03em; }
+    .section-head span { color: var(--muted); font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .card { min-height: 218px; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(145deg, rgba(255,255,255,.045), transparent 70%), var(--panel); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: #2b3040; font-size: 21px; }
+    .tag { color: var(--muted); font-size: 11px; }
+    .card h3 { margin: 18px 0 4px; font-size: 17px; }
+    .card p { min-height: 40px; margin: 0; color: var(--muted); font-size: 13px; }
+    .action { margin-top: 16px; border: 0; border-radius: 10px; padding: 9px 13px; background: var(--accent); color: #172010; font-weight: 750; cursor: pointer; }
+    .action:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .panel { margin-top: 18px; padding: 22px; border: 1px solid var(--border); border-radius: 18px; background: var(--panel); }
+    .panel h3 { margin: 0 0 4px; }
+    .panel .hint { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .game-area { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .board { display: grid; gap: 8px; }
+    .ttt-board { grid-template-columns: repeat(3, 76px); }
+    .cell { display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel-light); font-size: 32px; font-weight: 750; cursor: pointer; }
+    .cell:disabled { cursor: default; }
+    .cell.x { color: var(--accent); }
+    .cell.o { color: var(--purple); }
+    .status { min-height: 24px; color: var(--muted); text-align: center; }
+    .secondary { border: 1px solid var(--border); border-radius: 10px; padding: 8px 13px; background: var(--panel-light); cursor: pointer; }
+    .memory-board { grid-template-columns: repeat(4, 66px); }
+    .memory-cell { width: 66px; height: 66px; border-radius: 12px; border: 1px solid var(--border); background: #292e3d; font-size: 25px; cursor: pointer; }
+    .memory-cell.flipped, .memory-cell.matched { background: #34304c; }
+    .memory-cell.matched { outline: 1px solid var(--purple); cursor: default; }
+    .rps-options { display: flex; gap: 10px; }
+    .rps-options button { width: 64px; height: 58px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel-light); font-size: 25px; cursor: pointer; }
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 18px; }
+    .tool-card { padding: 22px; border: 1px solid var(--border); border-radius: 18px; background: var(--panel); }
+    .tool-card h3 { margin: 0 0 4px; }
+    .tool-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .timer { margin: 10px 0 15px; color: var(--accent); font-size: 46px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+    .timer-controls { display: flex; gap: 8px; }
+    .timer-controls input, .picker-input { width: 95px; border: 1px solid var(--border); border-radius: 9px; padding: 8px; background: var(--panel-light); color: var(--text); }
+    .picker-row { display: flex; gap: 8px; }
+    .picker-input { width: 100%; }
+    .result { min-height: 25px; margin-top: 12px; color: var(--purple); font-weight: 650; }
+    [hidden] { display: none !important; }
+    footer { margin-top: 38px; color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 760px) {
+      .shell { padding: 20px 17px 40px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { align-items: start; flex-direction: column; padding-top: 45px; }
+    }
+    @media (max-width: 500px) {
+      .grid, .tools-grid { grid-template-columns: 1fr; }
+      .header-note { display: none; }
+      .card { min-height: 195px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Playroom</div>
+      <div class="header-note">A little fun, right in your browser</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Your downtime, upgraded</div>
+          <h1>Games &amp; more.</h1>
+          <p>Pick a game, take a breather, and make the most of your break.</p>
+        </div>
+        <div class="clock" id="clock" aria-live="off"></div>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Playroom sections">
+        <button class="tab" id="games-tab" role="tab" aria-selected="true" aria-controls="games">🎮 Games</button>
+        <button class="tab" id="more-tab" role="tab" aria-selected="false" aria-controls="more">✨ More</button>
+      </div>
+
+      <section id="games" role="tabpanel" aria-labelledby="games-tab">
+        <div class="section-head"><h2>Choose your game</h2><span>3 quick-play favorites</span></div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-top"><span class="icon" aria-hidden="true">⭕</span><span class="tag">1–2 players</span></div>
+            <h3>Tic-Tac-Toe</h3><p>Classic Xs and Os. Challenge a friend on the same screen.</p>
+            <button class="action launch" data-game="ttt">Play now →</button>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="icon" aria-hidden="true">🧠</span><span class="tag">Solo · Memory</span></div>
+            <h3>Memory Match</h3><p>Flip the cards and find all six matching pairs.</p>
+            <button class="action launch" data-game="memory">Play now →</button>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="icon" aria-hidden="true">✊</span><span class="tag">Solo · Quick</span></div>
+            <h3>Rock Paper Scissors</h3><p>Pick your move and see if you can beat the computer.</p>
+            <button class="action launch" data-game="rps">Play now →</button>
+          </article>
+        </div>
+
+        <section class="panel" id="game-panel" aria-live="polite" hidden>
+          <h3 id="game-title"></h3>
+          <p class="hint" id="game-hint"></p>
+          <div class="game-area" id="game-content"></div>
+        </section>
+      </section>
+
+      <section id="more" role="tabpanel" aria-labelledby="more-tab" hidden>
+        <div class="section-head"><h2>Little things that help</h2><span>Simple tools, no sign-in</span></div>
+        <div class="tools-grid">
+          <article class="tool-card">
+            <h3>⏱️ Focus timer</h3>
+            <p>Set a short focus session. The timer keeps running on this page.</p>
+            <div class="timer" id="timer-display" aria-live="polite">25:00</div>
+            <div class="timer-controls">
+              <input id="timer-minutes" type="number" min="1" max="180" value="25" aria-label="Timer minutes">
+              <button class="action" id="timer-start">Start</button>
+              <button class="secondary" id="timer-reset">Reset</button>
+            </div>
+            <div class="result" id="timer-status" aria-live="polite"></div>
+          </article>
+          <article class="tool-card">
+            <h3>🎲 Choice picker</h3>
+            <p>Can't decide? Add a few options, separated by commas.</p>
+            <div class="picker-row">
+              <input class="picker-input" id="picker-options" type="text" placeholder="Pizza, tacos, noodles" aria-label="Options separated by commas">
+              <button class="action" id="pick-button">Pick</button>
+            </div>
+            <div class="result" id="picker-result" aria-live="polite"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer>Made for quick breaks. Everything runs locally in your browser.</footer>
+  </div>
+
+  <script>
+    const tabs = [...document.querySelectorAll(".tab")];
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      tabs.forEach((item) => item.setAttribute("aria-selected", String(item === tab)));
+      document.querySelectorAll('[role="tabpanel"]').forEach((panel) => {
+        panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+      });
+    }));
+
+    const clock = document.getElementById("clock");
+    function updateClock() {
+      clock.textContent = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date());
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    const gamePanel = document.getElementById("game-panel");
+    const gameTitle = document.getElementById("game-title");
+    const gameHint = document.getElementById("game-hint");
+    const gameContent = document.getElementById("game-content");
+    const winLines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+    function showGame(title, hint) {
+      gameTitle.textContent = title;
+      gameHint.textContent = hint;
+      gamePanel.hidden = false;
+      gameContent.replaceChildren();
+    }
+
+    function startTicTacToe() {
+      showGame("Tic-Tac-Toe", "X goes first. Take turns on the same board.");
+      const state = Array(9).fill("");
+      let turn = "X";
+      const status = document.createElement("div");
+      status.className = "status";
+      status.textContent = "X's turn";
+      const board = document.createElement("div");
+      board.className = "board ttt-board";
+      const cells = state.map((_, index) => {
+        const cell = document.createElement("button");
+        cell.className = "cell";
+        cell.type = "button";
+        cell.setAttribute("aria-label", `Square ${index + 1}`);
+        cell.addEventListener("click", () => {
+          if (state[index] || status.dataset.done) return;
+          state[index] = turn;
+          cell.textContent = turn;
+          cell.classList.add(turn.toLowerCase());
+          cell.disabled = true;
+          const winner = winLines.some((line) => line.every((square) => state[square] === turn));
+          if (winner) {
+            status.textContent = `${turn} wins!`;
+            status.dataset.done = "true";
+            cells.forEach((button) => { button.disabled = true; });
+          } else if (state.every(Boolean)) {
+            status.textContent = "It's a draw!";
+            status.dataset.done = "true";
+          } else {
+            turn = turn === "X" ? "O" : "X";
+            status.textContent = `${turn}'s turn`;
+          }
+        });
+        board.append(cell);
+        return cell;
+      });
+      const reset = document.createElement("button");
+      reset.className = "secondary";
+      reset.textContent = "New game";
+      reset.addEventListener("click", startTicTacToe);
+      gameContent.append(board, status, reset);
+    }
+
+    function startMemory() {
+      showGame("Memory Match", "Find all six pairs. Try to do it in as few turns as you can.");
+      const symbols = ["🍋", "🐸", "🌙", "🍄", "🐳", "⭐"];
+      const deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+      let open = [];
+      let matched = 0;
+      let turns = 0;
+      let locked = false;
+      const status = document.createElement("div");
+      status.className = "status";
+      status.textContent = "Turns: 0";
+      const board = document.createElement("div");
+      board.className = "board memory-board";
+      deck.forEach((symbol) => {
+        const card = document.createElement("button");
+        card.className = "memory-cell";
+        card.type = "button";
+        card.textContent = "•";
+        card.setAttribute("aria-label", "Hidden card");
+        card.addEventListener("click", () => {
+          if (locked || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+          card.textContent = symbol;
+          card.setAttribute("aria-label", symbol);
+          card.classList.add("flipped");
+          open.push({ card, symbol });
+          if (open.length !== 2) return;
+          turns += 1;
+          status.textContent = `Turns: ${turns}`;
+          if (open[0].symbol === open[1].symbol) {
+            open.forEach(({ card: found }) => found.classList.add("matched"));
+            matched += 2;
+            open = [];
+            if (matched === deck.length) status.textContent = `You matched them all in ${turns} turns!`;
+          } else {
+            locked = true;
+            setTimeout(() => {
+              open.forEach(({ card: hidden }) => {
+                hidden.textContent = "•";
+                hidden.setAttribute("aria-label", "Hidden card");
+                hidden.classList.remove("flipped");
+              });
+              open = [];
+              locked = false;
+            }, 750);
+          }
+        });
+        board.append(card);
+      });
+      const reset = document.createElement("button");
+      reset.className = "secondary";
+      reset.textContent = "Shuffle and restart";
+      reset.addEventListener("click", startMemory);
+      gameContent.append(board, status, reset);
+    }
+
+    function startRps() {
+      showGame("Rock Paper Scissors", "Choose your move. First to five wins takes the match.");
+      let playerScore = 0;
+      let computerScore = 0;
+      const choices = [
+        { name: "Rock", icon: "✊" },
+        { name: "Paper", icon: "✋" },
+        { name: "Scissors", icon: "✌️" }
+      ];
+      const score = document.createElement("div");
+      score.className = "status";
+      const result = document.createElement("div");
+      result.className = "status";
+      const options = document.createElement("div");
+      options.className = "rps-options";
+      function updateScore() { score.textContent = `You ${playerScore} — ${computerScore} Computer`; }
+      choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = choice.icon;
+        button.setAttribute("aria-label", choice.name);
+        button.addEventListener("click", () => {
+          if (playerScore === 5 || computerScore === 5) return;
+          const opponent = Math.floor(Math.random() * 3);
+          if (index === opponent) result.textContent = `Both chose ${choice.name}. It's a tie!`;
+          else if ((index - opponent + 3) % 3 === 1) {
+            playerScore += 1;
+            result.textContent = `${choice.name} beats ${choices[opponent].name}. You win this round!`;
+          } else {
+            computerScore += 1;
+            result.textContent = `${choices[opponent].name} beats ${choice.name}. Computer wins this round.`;
+          }
+          updateScore();
+          if (playerScore === 5 || computerScore === 5) result.textContent += playerScore === 5 ? " You won the match!" : " Computer won the match!";
+        });
+        options.append(button);
+      });
+      updateScore();
+      const reset = document.createElement("button");
+      reset.className = "secondary";
+      reset.textContent = "Reset match";
+      reset.addEventListener("click", startRps);
+      gameContent.append(score, options, result, reset);
+    }
+
+    const games = { ttt: startTicTacToe, memory: startMemory, rps: startRps };
+    document.querySelectorAll(".launch").forEach((button) => {
+      button.addEventListener("click", () => {
+        games[button.dataset.game]();
+        gamePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    const timerDisplay = document.getElementById("timer-display");
+    const timerInput = document.getElementById("timer-minutes");
+    const timerStatus = document.getElementById("timer-status");
+    const timerStart = document.getElementById("timer-start");
+    let remaining = 25 * 60;
+    let timerId = null;
+    function renderTimer() {
+      timerDisplay.textContent = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`;
+    }
+    timerInput.addEventListener("change", () => {
+      if (timerId) return;
+      const minutes = Number(timerInput.value);
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
+        timerStatus.textContent = "Choose a whole number from 1 to 180.";
+        timerInput.value = String(Math.max(1, Math.min(180, Number.isFinite(minutes) ? Math.round(minutes) : 25)));
+        return;
+      }
+      remaining = minutes * 60;
+      timerStatus.textContent = "";
+      renderTimer();
+    });
+    timerStart.addEventListener("click", () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        timerStart.textContent = "Resume";
+        timerStatus.textContent = "Paused";
+        return;
+      }
+      timerStart.textContent = "Pause";
+      timerStatus.textContent = "Focus time — you've got this.";
+      timerId = setInterval(() => {
+        remaining -= 1;
+        renderTimer();
+        if (remaining <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          timerStart.textContent = "Start";
+          timerStatus.textContent = "Session complete. Nice work!";
+        }
+      }, 1000);
+    });
+    document.getElementById("timer-reset").addEventListener("click", () => {
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      timerStart.textContent = "Start";
+      timerStatus.textContent = "";
+      remaining = Number(timerInput.value) * 60;
+      renderTimer();
+    });
+
+    document.getElementById("pick-button").addEventListener("click", () => {
+      const options = document.getElementById("picker-options").value.split(",").map((item) => item.trim()).filter(Boolean);
+      const output = document.getElementById("picker-result");
+      if (options.length < 2) {
+        output.textContent = "Add at least two options, separated by commas.";
+        return;
+      }
+      output.textContent = `The pick: ${options[Math.floor(Math.random() * options.length)]}`;
+    });
+  </script>
+</body>
+</html>
